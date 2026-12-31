@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use CWAT, please cite the specific software version used."
+type: software
+title: "Certified Wave Analysis Toolkit (CWAT)"
+authors:
+  - family-names: Kremelberg
+    given-names: David
+version: 0.1.0
+license: MIT
+abstract: "Exact rational residual and adjoint certificates for finite conservative linear wave systems."
+keywords:
+  - verified numerics
+  - interval arithmetic
+  - goal-oriented error estimation
+  - finite wave models
+  - reproducible scientific software
