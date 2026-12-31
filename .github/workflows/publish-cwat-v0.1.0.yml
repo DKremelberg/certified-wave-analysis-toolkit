@@ -1,0 +1,39 @@
+name: Publish CWAT v0.1.0
+on:
+  push:
+    branches:
+      - release/cwat-v0.1.0
+    paths:
+      - '.github/workflows/publish-cwat-v0.1.0.yml'
+permissions: {}
+concurrency:
+  group: cwat-v0.1.0-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'DKremelberg/certified-wave-analysis-toolkit' && github.ref == 'refs/heads/release/cwat-v0.1.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish exact verified source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo='DKremelberg/certified-wave-analysis-toolkit'
+          target='76be22b744f49fdfc370a4f83d64ec1660ac55ed'
+          if gh release view v0.1.0 --repo "$repo" >/dev/null 2>&1; then
+            echo 'Release already exists; no changes made.'
+            exit 0
+          fi
+          if existing=$(gh api "repos/$repo/git/ref/tags/v0.1.0" --jq '.object.sha' 2>/dev/null); then
+            test "$existing" = "$target"
+          fi
+          gh release create v0.1.0 --repo "$repo" --target "$target" \
+            --title 'Certified Wave Analysis Toolkit (CWAT) v0.1.0' \
+            --notes 'Initial public research-software release. Includes exact rational interval arithmetic, primal and adjoint residual certificates for finite conservative linear wave systems, reproducible generic examples, documentation, and 55 automated tests. MIT license. See CITATION.cff and AUTHORS.md for citation and development attribution.'
+          actual=$(gh api "repos/$repo/git/ref/tags/v0.1.0" --jq '.object.sha')
+          test "$actual" = "$target"
