@@ -1,0 +1,37 @@
+name: Publish CWAT Zenodo archive
+on:
+  push:
+    branches:
+      - release/zenodo-v0.1.0-archive.1
+    paths:
+      - '.github/workflows/publish-zenodo-archive.yml'
+permissions: {}
+concurrency:
+  group: cwat-zenodo-archive-1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'DKremelberg/certified-wave-analysis-toolkit' && github.ref == 'refs/heads/release/zenodo-v0.1.0-archive.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish unchanged v0.1.0 source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo='DKremelberg/certified-wave-analysis-toolkit'
+          target='76be22b744f49fdfc370a4f83d64ec1660ac55ed'
+          tag='v0.1.0-archive.1'
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object.sha')" = "$target"
+            exit 0
+          fi
+          if existing=$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null); then
+            test "$existing" = "$target"
+          fi
+          gh release create "$tag" --repo "$repo" --target "$target" --title 'Certified Wave Analysis Toolkit (CWAT) v0.1.0 — Zenodo archive' --notes 'Archival release of CWAT v0.1.0 for Zenodo registration. All software and documentation are identical to the v0.1.0 release.' --latest=false
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object.sha')" = "$target"
